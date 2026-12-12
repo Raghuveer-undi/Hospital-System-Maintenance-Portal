@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Maintenance Portal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px 16px;
+            background: #f4f6f8;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: min(1400px, 100%);
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            text-align: center;
+        }
+
+        /* Logo at each top corner, title centred between them. */
+        .site-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .site-header h1 {
+            margin: 0;
+        }
+
+        .site-logo {
+            width: auto;
+            height: 100px;
+            object-fit: contain;
+        }
+
+        .site-header .site-logo:first-child {
+            justify-self: start;
+        }
+
+        .site-header .site-logo:last-child {
+            justify-self: end;
+        }
+
+        @media (max-width: 700px) {
+            .site-header {
+                grid-template-columns: auto 1fr auto;
+                gap: 10px;
+            }
+
+            .site-header h1 {
+                font-size: 18px;
+            }
+
+            .site-logo {
+                height: 58px;
+            }
+        }
+
+        h2,
+        h3 {
+            margin-top: 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .panel {
+            min-width: 0;
+            margin-bottom: 24px;
+            padding: 24px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 16px;
+        }
+
+        .form-field {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-wide,
+        .form-submit,
+        .form-message {
+            grid-column: 1 / -1;
+        }
+
+        label,
+        legend {
+            color: #374151;
+            font-weight: bold;
+        }
+
+        select,
+        input[type="text"],
+        input[type="password"],
+        input[type="date"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        fieldset {
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        legend {
+            margin-bottom: 8px;
+        }
+
+        .radio-options {
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .radio-options label {
+            font-weight: normal;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .form-submit {
+            margin-top: 4px;
+            font-size: 16px;
+        }
+
+        .form-actions {
+            display: flex;
+            grid-column: 1 / -1;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .form-actions button {
+            min-width: 120px;
+            font-size: 15px;
+        }
+
+        .secondary-button:hover {
+            background: #334155;
+        }
+
+        .message {
+            min-height: 20px;
+            margin: 0;
+            color: #4b5563;
+        }
+
+        .message.error {
+            color: #b91c1c;
+        }
+
+        /* Sign-in page */
+        body:has(#login-panel:not([hidden])) {
+            background: linear-gradient(160deg, #eef4ff 0%, #f4f6f8 45%, #eaf7f1 100%);
+        }
+
+        /* No logos on the sign-in page: just the title above the card. */
+        body:has(#login-panel:not([hidden])) .site-logo {
+            display: none;
+        }
+
+        body:has(#login-panel:not([hidden])) .site-header {
+            grid-template-columns: minmax(0, 1fr);
+            margin: 24px auto 0;
+        }
+
+        body:has(#login-panel:not([hidden])) .login-panel {
+            margin-top: 24px;
+        }
+
+        @media (max-width: 700px) {
+            body:has(#login-panel:not([hidden])) .site-header {
+                margin-top: 8px;
+            }
+
+            body:has(#login-panel:not([hidden])) .site-header h1 {
+                font-size: 22px;
+            }
+        }
+
+        .login-panel {
+            position: relative;
+            width: min(420px, 100%);
+            margin: 40px auto;
+            padding: 32px 32px 24px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+        }
+
+        /* Thin brand-coloured strip across the top of the card. */
+        .login-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 5px;
+            background: linear-gradient(90deg, #1f4e9c, #2563eb 55%, #0ea5a4);
+        }
+
+        .login-head {
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .login-head h2 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            color: #111827;
+        }
+
+        .login-head p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .login-form {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+        }
+
+        .login-form label {
+            font-size: 14px;
+        }
+
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-icon svg {
+            position: absolute;
+            left: 12px;
+            width: 18px;
+            height: 18px;
+            fill: #94a3b8;
+            pointer-events: none;
+        }
+
+        .login-form .input-with-icon input {
+            padding: 12px 12px 12px 40px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .login-form #login-password {
+            padding-right: 68px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 6px;
+            padding: 6px 10px;
+            background: transparent;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .password-toggle:hover {
+            background: #eff6ff;
+        }
+
+        .login-submit {
+            width: 100%;
+            margin-top: 6px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            letter-spacing: 0.2px;
+        }
+
+        .login-form .form-message:empty {
+            display: none;
+        }
+
+        .login-form .form-message {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .login-form .form-message.error {
+            padding: 9px 12px;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            background: #fef2f2;
+        }
+
+        .login-foot {
+            margin: 18px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            color: #6b7280;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .login-panel {
+                margin: 20px auto;
+                padding: 26px 20px 20px;
+            }
+        }
+
+        /* Visible keyboard focus on every input and button. */
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.45);
+            outline-offset: 2px;
+        }
+
+        .user-bar,
+        .records-heading,
+        .filter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .user-bar {
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            background: #e8eefc;
+        }
+
+        .user-bar p {
+            margin: 4px 0 0;
+            color: #4b5563;
+        }
+
+        .dashboard {
+            display: grid;
+            gap: 24px;
+            min-width: 0;
+        }
+
+        .dashboard .panel {
+            margin: 0;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.5fr);
+            gap: 24px;
+        }
+
+        .admin-form {
+            margin-bottom: 20px;
+        }
+
+        #department-form {
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            max-width: 520px;
+        }
+
+        /* Create-account form: fields sit side by side in a bounded card
+           instead of two stretched columns across the whole page. */
+        /* One line: Full name, Username, Password, Role, Department, button. */
+        form#user-form {
+            grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+            align-items: end;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        form#user-form .form-message:empty {
+            display: none;
+        }
+
+        form#user-form .form-actions {
+            grid-column: auto;
+            margin-top: 0;
+        }
+
+        form#user-form .form-actions button {
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .panel-intro {
+            margin: -6px 0 16px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        /* With the Administrator role the Department field is hidden: keep the
+           button right after Role instead of leaving an empty column. */
+        form#user-form:has(#user-department-field[hidden]) {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+        }
+
+        @media (max-width: 1000px) {
+            form#user-form,
+            form#user-form:has(#user-department-field[hidden]) {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            form#user-form,
+            form#user-form:has(#user-department-field[hidden]) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            form#user-form,
+            form#user-form:has(#user-department-field[hidden]) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            padding: 4px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .admin-nav[hidden] {
+            display: none;
+        }
+
+        .admin-nav a {
+            padding: 9px 18px;
+            border-radius: 6px;
+            color: #374151;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .admin-nav a:hover {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .admin-nav a[aria-current="page"] {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* Department cards tile across the page instead of one long full-width list. */
+        #departments-panel #department-list {
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        #departments-panel #department-list li {
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        #department-form .form-submit {
+            grid-column: auto;
+        }
+
+        #department-list {
+            display: grid;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #department-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+        }
+
+        .inactive {
+            color: #6b7280;
+        }
+
+        .records-heading {
+            margin-bottom: 18px;
+        }
+
+        .records-heading h2 {
+            margin: 0;
+        }
+
+        .filter select {
+            width: auto;
+            min-width: 140px;
+        }
+
+        .export-button {
+            background: #15803d;
+        }
+
+        .export-button:hover {
+            background: #166534;
+        }
+
+        form.record-filters {
+            grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto;
+            align-items: end;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .record-filters label {
+            font-size: 13px;
+        }
+
+        body.employee-view .admin-only {
+            display: none;
+        }
+
+        body.employee-view form.record-filters {
+            grid-template-columns: minmax(160px, 240px);
+        }
+
+        .file-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .file-links a {
+            color: #2563eb;
+            word-break: break-word;
+        }
+
+        .no-files {
+            color: #9ca3af;
+        }
+
+        .remarks-input {
+            width: 100%;
+            min-width: 160px;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+
+        .status-cell {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .table-wrapper {
+            min-width: 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+
+        th {
+            color: #4b5563;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        td {
+            vertical-align: middle;
+        }
+
+        #user-list .action-buttons {
+            flex-wrap: nowrap;
+        }
+
+        #user-list .action-buttons button,
+        .pager-button {
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-inactive {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .assign-department {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .assign-department select {
+            min-width: 140px;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+
+        .pager {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+
+        .pager[hidden],
+        .pager-size[hidden] {
+            display: none;
+        }
+
+        .pager-size {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+        }
+
+        .pager-size select {
+            width: auto;
+            padding: 4px 8px;
+            font-size: 13px;
+        }
+
+        .pager-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .pager-button {
+            min-width: 34px;
+            padding: 6px 10px;
+            border: 1px solid #d1d5db;
+            background: white;
+            color: #1f2937;
+            font-size: 13px;
+        }
+
+        .pager-button:hover:not(:disabled) {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #1d4ed8;
+        }
+
+        .pager-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+
+        .pager-button.pager-current,
+        .pager-button.pager-current:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+            cursor: default;
+        }
+
+        .pager-gap {
+            padding: 0 4px;
+            color: #9ca3af;
+        }
+
+        .action-buttons button,
+        .department-action,
+        .complete-button {
+            padding: 6px 9px;
+            font-size: 12px;
+        }
+
+        .secondary-button {
+            background: #475569;
+        }
+
+        @media (max-width: 1000px) {
+            form.record-filters {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 800px) {
+            .admin-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            form.record-filters {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            form,
+            #department-form {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #department-form .form-submit {
+                grid-column: 1 / -1;
+            }
+
+            .user-bar,
+            .records-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filter {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+        /* ---------- Signed-in pages: visual polish ---------- */
+        body:has(#app-panel:not([hidden])) {
+            background: #eef2f7;
+        }
+
+        /* Header band: logos and title on a white strip with a brand line. */
+        body:has(#app-panel:not([hidden])) .site-header {
+            position: relative;
+            margin-bottom: 16px;
+            padding: 10px 24px;
+            overflow: hidden;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        body:has(#app-panel:not([hidden])) .site-header::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1f4e9c, #2563eb 55%, #0ea5a4);
+        }
+
+        body:has(#app-panel:not([hidden])) .site-header h1 {
+            color: #1e3a8a;
+            font-size: 28px;
+            letter-spacing: 0.2px;
+        }
+
+        /* User bar: avatar, name and role, outlined Sign out button. */
+        .user-bar {
+            margin-bottom: 12px;
+            padding: 12px 18px;
+            border: 1px solid #dbe4f3;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .user-avatar {
+            display: grid;
+            flex: none;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #0ea5a4);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        #user-name {
+            color: #111827;
+            font-size: 16px;
+        }
+
+        .user-bar p {
+            margin: 2px 0 0;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .signout-button {
+            border: 1px solid #fecaca;
+            background: white;
+            color: #b91c1c;
+            font-weight: 600;
+        }
+
+        .signout-button:hover {
+            border-color: #b91c1c;
+            background: #fef2f2;
+        }
+
+        /* Page tabs: underline style on a white bar. */
+        .admin-nav {
+            gap: 2px;
+            margin-bottom: 18px;
+            padding: 0 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            border: 1px solid #dbe4f3;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .admin-nav a {
+            padding: 14px 16px 12px;
+            border-bottom: 3px solid transparent;
+            border-radius: 0;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+
+        .admin-nav a:hover {
+            background: transparent;
+            border-bottom-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .admin-nav a[aria-current="page"] {
+            background: transparent;
+            border-bottom-color: #2563eb;
+            color: #1d4ed8;
+        }
+
+        /* Panels: cleaner cards with a divider under the heading. */
+        #app-panel .panel {
+            border: 1px solid #e3e8f0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        }
+
+        #app-panel .panel > h2,
+        #app-panel .records-heading {
+            position: relative;
+            margin: 0 0 18px;
+            padding: 0 0 12px 14px;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        #app-panel .panel > h2,
+        #app-panel .records-heading h2 {
+            color: #111827;
+            font-size: 20px;
+        }
+
+        #app-panel .panel > h2::before,
+        #app-panel .records-heading::before {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 0;
+            width: 4px;
+            height: 20px;
+            border-radius: 4px;
+            background: #2563eb;
+        }
+
+        #app-panel .panel > h2:has(+ .panel-intro) {
+            margin-bottom: 12px;
+        }
+
+        #app-panel .panel-intro {
+            margin: 0 0 16px;
+        }
+
+        /* Inputs and buttons. */
+        #app-panel select,
+        #app-panel input[type="text"],
+        #app-panel input[type="password"],
+        #app-panel input[type="date"],
+        #app-panel textarea {
+            padding: 10px;
+            border-radius: 8px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        #app-panel input[type="file"] {
+            padding: 7px;
+            border-style: dashed;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        #app-panel label,
+        #app-panel legend {
+            font-size: 14px;
+        }
+
+        #app-panel button {
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        #app-panel .radio-options {
+            gap: 8px;
+        }
+
+        #app-panel .radio-options input {
+            margin: 0;
+        }
+
+        #app-panel .radio-options label {
+            margin-right: 10px;
+        }
+
+        /* Maintenance form: keep it a comfortable width. */
+        #maintenance-form {
+            max-width: 1000px;
+        }
+
+        /* Tables: tinted header, rounded border, light row stripes. */
+        #app-panel .table-wrapper {
+            border: 1px solid #e3e8f0;
+            border-radius: 10px;
+        }
+
+        #app-panel table th {
+            padding: 11px 12px;
+            background: #f5f7fb;
+            color: #475569;
+            font-size: 12px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        #app-panel table td {
+            padding: 12px;
+            border-bottom-color: #eef2f7;
+        }
+
+        #app-panel tbody tr:nth-child(even) {
+            background: #fbfcfe;
+        }
+
+        #app-panel tbody tr:hover {
+            background: #f0f6ff;
+        }
+
+        #app-panel tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        #app-panel form.record-filters {
+            border: 1px solid #e3e8f0;
+            border-radius: 10px;
+        }
+
+        #app-panel form#user-form {
+            border-color: #e3e8f0;
+            border-radius: 10px;
+        }
+
+        #departments-panel #department-list li {
+            border-color: #e3e8f0;
+            background: #fbfcfe;
+        }
+
+        #departments-panel #department-list li:hover {
+            border-color: #bfdbfe;
+            background: #f0f6ff;
+        }
+
+        @media (max-width: 700px) {
+            body:has(#app-panel:not([hidden])) .site-header {
+                padding: 8px 12px;
+            }
+
+            body:has(#app-panel:not([hidden])) .site-header h1 {
+                font-size: 18px;
+            }
+
+            .user-bar {
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header class="site-header">
+            <img class="site-logo" src="/assets/kles-hospital-logo.jpg" alt="KLES Dr. Prabhakar Kore Hospital &amp; Medical Research Centre" width="150" height="89">
+            <h1>Hospital System Maintenance Portal</h1>
+            <img class="site-logo" src="/assets/kle-university-logo.jpg" alt="KLE University" width="280" height="334">
+        </header>
+
+        <section class="panel login-panel" id="login-panel" aria-labelledby="login-heading">
+            <div class="login-head">
+                <h2 id="login-heading">Welcome back</h2>
+                <p>Sign in with your portal username and password.</p>
+            </div>
+            <form class="login-form" id="login-form">
+                <div class="form-field">
+                    <label for="login-username">Username</label>
+                    <div class="input-with-icon">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+                        <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Enter your username" required>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="login-password">Password</label>
+                    <div class="input-with-icon">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2ZM9 7a3 3 0 0 1 6 0v2H9V7Zm4 9.7V19h-2v-2.3a2 2 0 1 1 2 0Z"/></svg>
+                        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                        <button class="password-toggle" id="password-toggle" type="button" aria-controls="login-password" aria-pressed="false">Show</button>
+                    </div>
+                </div>
+                <button class="form-submit login-submit" id="login-button" type="submit">Sign in</button>
+                <p class="message form-message" id="login-message" role="status" aria-live="polite"></p>
+            </form>
+            <p class="login-foot">Forgot your password? Ask an administrator to reset it.</p>
+        </section>
+
+        <section id="app-panel" hidden>
+            <header class="user-bar">
+                <div class="user-info">
+                    <span class="user-avatar" id="user-avatar" aria-hidden="true"></span>
+                    <div>
+                        <strong id="user-name"></strong>
+                        <p id="user-role"></p>
+                    </div>
+                </div>
+                <button class="signout-button" id="logout-button" type="button">Sign out</button>
+            </header>
+
+            <nav class="admin-nav" id="admin-nav" aria-label="Portal pages" hidden></nav>
+
+            <section class="panel" id="departments-panel" aria-labelledby="departments-heading" hidden>
+                <h2 id="departments-heading">Departments</h2>
+                <form class="admin-form" id="department-form">
+                    <div class="form-field">
+                        <label for="department-name">Add department</label>
+                        <input id="department-name" name="name" type="text" maxlength="100" required>
+                    </div>
+                    <button class="form-submit" type="submit">Add</button>
+                    <p class="message form-message" id="department-message" role="status" aria-live="polite"></p>
+                </form>
+                <ul id="department-list"></ul>
+                <div id="departments-pager" hidden></div>
+            </section>
+
+            <section class="panel" id="admin-panel" aria-labelledby="admin-heading" hidden>
+                <h2 id="admin-heading">Create Account</h2>
+                <p class="panel-intro">Add an employee or administrator. Created accounts are listed on the Accounts page.</p>
+                <form class="admin-form" id="user-form">
+                    <div class="form-field">
+                        <label for="user-full-name">Full name</label>
+                        <input id="user-full-name" name="fullName" type="text" maxlength="150" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="user-username">Username</label>
+                        <input id="user-username" name="username" type="text" minlength="3" maxlength="64" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="user-password">Password</label>
+                        <input id="user-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="12+ characters" title="At least 12 characters" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="user-role-select">Role</label>
+                        <select id="user-role-select" name="role" required>
+                            <option value="Employee">Employee</option>
+                            <option value="Admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-field" id="user-department-field">
+                        <label for="user-department">Department</label>
+                        <select id="user-department" name="departmentId" required>
+                            <option value="">Select department</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Create account</button>
+                    </div>
+                    <p class="message form-message" id="user-message" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section class="panel" id="accounts-panel" aria-labelledby="accounts-heading" hidden>
+                <h2 id="accounts-heading">Accounts</h2>
+                <p class="message" id="accounts-message" role="status" aria-live="polite"></p>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name / username</th>
+                                <th>Role</th>
+                                <th>Department</th>
+                                <th>Account</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-list"></tbody>
+                    </table>
+                </div>
+                <div id="users-pager" hidden></div>
+            </section>
+
+            <div class="dashboard" id="maintenance-dashboard">
+                <section class="panel" id="create-panel" aria-labelledby="create-heading">
+                    <h2 id="create-heading">Enter Maintenance Details</h2>
+                    <form id="maintenance-form">
+                        <div class="form-field">
+                            <label for="department">Department</label>
+                            <select name="department" id="department" required>
+                                <option value="">Loading departments...</option>
+                            </select>
+                        </div>
+
+                        <fieldset class="form-field">
+                            <legend>Type of Maintenance</legend>
+                            <div class="radio-options">
+                                <input type="radio" name="type" id="breakdown" value="BreakDown" required>
+                                <label for="breakdown">Breakdown</label>
+                                <input type="radio" name="type" id="preventive" value="Preventive" required>
+                                <label for="preventive">Preventive</label>
+                            </div>
+                        </fieldset>
+
+                        <div class="form-field">
+                            <label for="fromDate">From Date</label>
+                            <input type="date" name="fromDate" id="fromDate" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="toDate">To Date</label>
+                            <input type="date" name="toDate" id="toDate" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="description">Description</label>
+                            <textarea name="description" id="description" rows="3" required></textarea>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="files">Attach files (optional)</label>
+                            <input type="file" name="files" id="files" multiple>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="submit-button" type="submit">Submit</button>
+                            <button class="secondary-button" id="clear-form-button" type="reset">Clear</button>
+                        </div>
+                        <p class="message form-message" id="form-message" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+
+                <section class="panel" id="records-panel" aria-labelledby="records-heading">
+                    <div class="records-heading">
+                        <h2 id="records-heading">Maintenance Records</h2>
+                    </div>
+                    <form class="record-filters" id="record-filters" aria-label="Filter maintenance records">
+                        <div class="form-field admin-only">
+                            <label for="department-filter">Department</label>
+                            <select id="department-filter">
+                                <option value="">All departments</option>
+                            </select>
+                        </div>
+                        <div class="form-field admin-only">
+                            <label for="type-filter">Type</label>
+                            <select id="type-filter">
+                                <option value="">All types</option>
+                                <option value="BreakDown">Breakdown</option>
+                                <option value="Preventive">Preventive</option>
+                            </select>
+                        </div>
+                        <div class="form-field admin-only">
+                            <label for="from-date-filter">From date</label>
+                            <input type="date" id="from-date-filter">
+                        </div>
+                        <div class="form-field admin-only">
+                            <label for="to-date-filter">To date</label>
+                            <input type="date" id="to-date-filter">
+                        </div>
+                        <div class="form-field">
+                            <label for="status-filter">Status</label>
+                            <select id="status-filter">
+                                <option value="">All statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <button class="secondary-button admin-only" id="clear-filters" type="reset">Clear filters</button>
+                        <button class="export-button admin-only" id="export-excel" type="button" title="Download the records matching these filters as an Excel file">Download Excel</button>
+                    </form>
+                    <p class="message" id="records-message" role="status" aria-live="polite"></p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Type</th>
+                                    <th>Dates</th>
+                                    <th>Description</th>
+                                    <th class="admin-only">Attachments</th>
+                                    <th class="admin-only">Remarks</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-body"></tbody>
+                        </table>
+                    </div>
+                    <div id="records-pager" hidden></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const loginPanel = document.getElementById("login-panel");
+        const loginForm = document.getElementById("login-form");
+        const loginMessage = document.getElementById("login-message");
+        const loginButton = document.getElementById("login-button");
+        const appPanel = document.getElementById("app-panel");
+        const adminPanel = document.getElementById("admin-panel");
+        const userName = document.getElementById("user-name");
+        const userRole = document.getElementById("user-role");
+        const departmentSelect = document.getElementById("department");
+        const statusFilter = document.getElementById("status-filter");
+        const recordFilters = document.getElementById("record-filters");
+        const departmentFilter = document.getElementById("department-filter");
+        const typeFilter = document.getElementById("type-filter");
+        const fromDateFilter = document.getElementById("from-date-filter");
+        const toDateFilter = document.getElementById("to-date-filter");
+        const recordsBody = document.getElementById("records-body");
+        const recordsMessage = document.getElementById("records-message");
+        const formMessage = document.getElementById("form-message");
+        const submitButton = document.getElementById("submit-button");
+        const departmentForm = document.getElementById("department-form");
+        const departmentList = document.getElementById("department-list");
+        const departmentMessage = document.getElementById("department-message");
+        const userForm = document.getElementById("user-form");
+        const userRoleSelect = document.getElementById("user-role-select");
+        const userDepartment = document.getElementById("user-department");
+        const userDepartmentField = document.getElementById("user-department-field");
+        const userList = document.getElementById("user-list");
+        const userMessage = document.getElementById("user-message");
+        const accountsMessage = document.getElementById("accounts-message");
+        let currentUser = null;
+
+        async function readResponse(response) {
+            if (response.status === 204) {
+                return null;
+            }
+            const contentType = response.headers.get("content-type") || "";
+            if (!contentType.includes("application/json")) {
+                throw new Error("The API returned an unexpected response. Start the app with `npm start` and open http://localhost:3002.");
+            }
+            const data = await response.json();
+            if (!response.ok) {
+                const error = new Error(data.error || "The request could not be completed.");
+                error.status = response.status;
+                throw error;
+            }
+            return data;
+        }
+
+        async function api(url, options) {
+            let response;
+            try {
+                response = await fetch(url, { credentials: "same-origin", ...options });
+            } catch {
+                throw new Error("Cannot reach the portal server. Run `npm start` and open http://localhost:3002.");
+            }
+            if (response.status === 401 && currentUser) {
+                currentUser = null;
+                window.location.replace("/");
+            }
+            return readResponse(response);
+        }
+
+        function setMessage(element, message, isError) {
+            element.textContent = message;
+            element.classList.toggle("error", Boolean(isError));
+        }
+
+        function addCell(row, value) {
+            const cell = document.createElement("td");
+            cell.textContent = value === null || value === undefined ? "" : String(value);
+            row.appendChild(cell);
+            return cell;
+        }
+
+        async function loadDepartments() {
+            const departments = await api("/api/departments");
+            departmentSelect.replaceChildren();
+            userDepartment.replaceChildren(new Option("Select department", ""));
+            const chosenFilterDepartment = departmentFilter.value;
+            departmentFilter.replaceChildren(new Option("All departments", ""));
+            for (const department of departments) {
+                departmentSelect.add(new Option(department.name, department.name));
+                userDepartment.add(new Option(department.name, department.id));
+                departmentFilter.add(new Option(department.name, department.name));
+            }
+            departmentFilter.value = chosenFilterDepartment;
+            if (departmentFilter.value !== chosenFilterDepartment) {
+                departmentFilter.value = "";
+            }
+            if (currentUser.role === "Employee") {
+                departmentSelect.value = currentUser.department;
+                departmentSelect.disabled = true;
+            } else {
+                departmentSelect.disabled = false;
+                departmentSelect.insertBefore(new Option("Select department", ""), departmentSelect.firstChild);
+            }
+        }
+
+        // Shows a long list one page at a time, with a page-size choice and
+        // Previous / page-number / Next buttons under the table.
+        function createPager(container, { noun, renderRow, body, pageSizes = [10, 25, 50] }) {
+            const state = { items: [], page: 1, pageSize: pageSizes[0] };
+            container.className = "pager";
+
+            const summary = document.createElement("span");
+            summary.className = "pager-summary";
+
+            const sizeLabel = document.createElement("label");
+            sizeLabel.className = "pager-size";
+            sizeLabel.append("Rows per page ");
+            const sizeSelect = document.createElement("select");
+            for (const size of pageSizes) {
+                sizeSelect.add(new Option(String(size), String(size)));
+            }
+            sizeSelect.addEventListener("change", () => {
+                state.pageSize = Number(sizeSelect.value);
+                state.page = 1;
+                render();
+            });
+            sizeLabel.appendChild(sizeSelect);
+
+            const nav = document.createElement("nav");
+            nav.className = "pager-nav";
+            nav.setAttribute("aria-label", `${noun} pages`);
+            container.replaceChildren(summary, sizeLabel, nav);
+
+            function pageCount() {
+                return Math.max(1, Math.ceil(state.items.length / state.pageSize));
+            }
+
+            // Page numbers to show: always the first and last, plus two either
+            // side of the current page, with gaps marked by null.
+            function visiblePages(current, last) {
+                const pages = [];
+                for (let page = 1; page <= last; page += 1) {
+                    if (page === 1 || page === last || Math.abs(page - current) <= 2) {
+                        pages.push(page);
+                    } else if (pages[pages.length - 1] !== null) {
+                        pages.push(null);
+                    }
+                }
+                return pages;
+            }
+
+            function navButton(text, page, { current = false, disabled = false, label } = {}) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = text;
+                button.className = current ? "pager-button pager-current" : "pager-button";
+                button.disabled = disabled;
+                if (label) {
+                    button.setAttribute("aria-label", label);
+                }
+                if (current) {
+                    button.setAttribute("aria-current", "page");
+                }
+                button.addEventListener("click", () => {
+                    state.page = page;
+                    render();
+                    container.closest("section")?.scrollIntoView({ block: "start", behavior: "smooth" });
+                });
+                return button;
+            }
+
+            function render() {
+                const last = pageCount();
+                state.page = Math.min(Math.max(1, state.page), last);
+                const start = (state.page - 1) * state.pageSize;
+                const pageItems = state.items.slice(start, start + state.pageSize);
+                body.replaceChildren(...pageItems.map(renderRow));
+
+                container.hidden = state.items.length === 0;
+                summary.textContent = `Showing ${start + 1}–${start + pageItems.length} of ${state.items.length} ${noun}`;
+                // Only offer the size choice and page buttons when there is more than one page's worth.
+                sizeLabel.hidden = state.items.length <= pageSizes[0];
+                const buttons = [];
+                if (last > 1) {
+                    buttons.push(navButton("‹ Previous", state.page - 1, { disabled: state.page === 1, label: "Previous page" }));
+                    for (const page of visiblePages(state.page, last)) {
+                        if (page === null) {
+                            const gap = document.createElement("span");
+                            gap.className = "pager-gap";
+                            gap.textContent = "…";
+                            buttons.push(gap);
+                        } else {
+                            buttons.push(navButton(String(page), page, { current: page === state.page, label: `Page ${page}` }));
+                        }
+                    }
+                    buttons.push(navButton("Next ›", state.page + 1, { disabled: state.page === last, label: "Next page" }));
+                }
+                nav.replaceChildren(...buttons);
+            }
+
+            return {
+                // keepPage stays on the current page (for example after an edit);
+                // otherwise the list starts again from page 1.
+                setItems(items, { keepPage = false } = {}) {
+                    state.items = items;
+                    if (!keepPage) {
+                        state.page = 1;
+                    }
+                    render();
+                }
+            };
+        }
+
+        const recordsPager = createPager(document.getElementById("records-pager"), {
+            noun: "records",
+            body: recordsBody,
+            renderRow: (record) => buildRecordRow(record, currentUser.role === "Admin")
+        });
+        const usersPager = createPager(document.getElementById("users-pager"), {
+            noun: "accounts",
+            body: userList,
+            renderRow: (user) => buildUserRow(user)
+        });
+        const departmentsPager = createPager(document.getElementById("departments-pager"), {
+            noun: "departments",
+            body: departmentList,
+            renderRow: (department) => buildDepartmentItem(department),
+            pageSizes: [12, 24, 48]
+        });
+        let userDepartmentOptions = [];
+        let recordsRequest = 0;
+
+        async function loadRecords({ keepPage = false } = {}) {
+            const requestId = ++recordsRequest;
+            if (fromDateFilter.value && toDateFilter.value && toDateFilter.value < fromDateFilter.value) {
+                recordsPager.setItems([]);
+                setMessage(recordsMessage, "The filter's To date cannot be before its From date.", true);
+                return;
+            }
+            setMessage(recordsMessage, "Loading maintenance records...", false);
+            const records = await api(`/api/maintenance${recordFilterQuery()}`);
+            if (requestId !== recordsRequest) {
+                return; // A newer filter change is already loading.
+            }
+            recordsPager.setItems(records, { keepPage });
+            setMessage(recordsMessage, records.length
+                ? `${records.length} record(s) found.`
+                : "No maintenance records found.", false);
+        }
+
+        function buildRecordRow(record, isAdmin) {
+            const row = document.createElement("tr");
+            addCell(row, record.department);
+            addCell(row, record.type === "BreakDown" ? "Breakdown" : record.type);
+            addCell(row, `${record.fromDate} to ${record.toDate}`);
+            addCell(row, record.description);
+
+            let remarksInput = null;
+            if (isAdmin) {
+                const filesCell = addCell(row, "");
+                if (record.files.length) {
+                    const list = document.createElement("ul");
+                    list.className = "file-links";
+                    for (const file of record.files) {
+                        const item = document.createElement("li");
+                        const link = document.createElement("a");
+                        link.href = `/api/maintenance/files/${file.id}`;
+                        link.target = "_blank";
+                        link.rel = "noopener";
+                        link.textContent = `View: ${file.fileName}`;
+                        item.appendChild(link);
+                        list.appendChild(item);
+                    }
+                    filesCell.appendChild(list);
+                } else {
+                    filesCell.textContent = "No files";
+                    filesCell.classList.add("no-files");
+                }
+
+                const remarksCell = addCell(row, record.status === "Completed" ? (record.remarks || "—") : "");
+                if (record.status === "Pending") {
+                    remarksInput = document.createElement("textarea");
+                    remarksInput.className = "remarks-input";
+                    remarksInput.rows = 2;
+                    remarksInput.maxLength = 1000;
+                    remarksInput.placeholder = "Add a remark";
+                    remarksInput.setAttribute("aria-label", `Remark for ${record.department} record: ${record.description}`);
+                    remarksCell.appendChild(remarksInput);
+                }
+            }
+
+            const statusCell = addCell(row, "");
+            const statusWrap = document.createElement("div");
+            statusWrap.className = "status-cell";
+            const badge = document.createElement("span");
+            badge.className = `status status-${record.status.toLowerCase()}`;
+            badge.textContent = record.status;
+            statusWrap.appendChild(badge);
+            if (isAdmin && record.status === "Pending") {
+                const button = document.createElement("button");
+                button.className = "complete-button";
+                button.type = "button";
+                button.textContent = "Mark completed";
+                button.addEventListener("click", () => completeRecord(record.id, remarksInput ? remarksInput.value : "", button));
+                statusWrap.appendChild(button);
+            }
+            statusCell.appendChild(statusWrap);
+            return row;
+        }
+
+        function recordFilterQuery() {
+            const filterValues = currentUser.role === "Admin"
+                ? {
+                    status: statusFilter.value,
+                    department: departmentFilter.value,
+                    type: typeFilter.value,
+                    fromDate: fromDateFilter.value,
+                    toDate: toDateFilter.value
+                }
+                : { status: statusFilter.value };
+            const params = new URLSearchParams();
+            for (const [name, value] of Object.entries(filterValues)) {
+                if (value) {
+                    params.set(name, value);
+                }
+            }
+            return params.toString() ? `?${params}` : "";
+        }
+
+        async function exportRecords(button) {
+            if (fromDateFilter.value && toDateFilter.value && toDateFilter.value < fromDateFilter.value) {
+                setMessage(recordsMessage, "The filter's To date cannot be before its From date.", true);
+                return;
+            }
+            button.disabled = true;
+            setMessage(recordsMessage, "Preparing Excel file...", false);
+            try {
+                let response;
+                try {
+                    response = await fetch(`/api/admin/maintenance/export${recordFilterQuery()}`, { credentials: "same-origin" });
+                } catch {
+                    throw new Error("Cannot reach the portal server. Run `npm start` and open http://localhost:3002.");
+                }
+                if (!response.ok) {
+                    await readResponse(response);
+                }
+                const blob = await response.blob();
+                const disposition = response.headers.get("content-disposition") || "";
+                const match = disposition.match(/filename="([^"]+)"/);
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = match ? match[1] : "maintenance-records.xlsx";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+                setMessage(recordsMessage, `Downloaded ${link.download}.`, false);
+            } catch (error) {
+                setMessage(recordsMessage, error.message, true);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function completeRecord(id, remarks, button) {
+            button.disabled = true;
+            try {
+                await api(`/api/maintenance/${id}/status`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: "Completed", remarks: remarks.trim() })
+                });
+                await loadRecords({ keepPage: true });
+            } catch (error) {
+                button.disabled = false;
+                setMessage(recordsMessage, error.message, true);
+            }
+        }
+
+        async function loadAdminDepartments({ keepPage = false } = {}) {
+            const departments = await api("/api/admin/departments");
+            departmentsPager.setItems(departments, { keepPage });
+        }
+
+        function buildDepartmentItem(department) {
+            const item = document.createElement("li");
+            const label = document.createElement("span");
+            label.textContent = `${department.name} (${department.activeEmployees} active employees)${department.isActive ? "" : " — inactive"}`;
+            if (!department.isActive) {
+                label.classList.add("inactive");
+            }
+            const button = document.createElement("button");
+            button.className = "department-action";
+            button.type = "button";
+            button.textContent = department.isActive ? "Deactivate" : "Reactivate";
+            button.addEventListener("click", () => setDepartmentActive(department.id, !department.isActive));
+            item.append(label, button);
+            return item;
+        }
+
+        async function setDepartmentActive(id, isActive) {
+            try {
+                await api(`/api/admin/departments/${id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ isActive })
+                });
+                await Promise.all([loadAdminDepartments({ keepPage: true }), loadDepartments()]);
+                setMessage(departmentMessage, "Department updated.", false);
+            } catch (error) {
+                setMessage(departmentMessage, error.message, true);
+            }
+        }
+
+        async function loadAdminUsers({ keepPage = false } = {}) {
+            const [users, departments] = await Promise.all([
+                api("/api/admin/users"),
+                api("/api/departments")
+            ]);
+            userDepartmentOptions = departments;
+            usersPager.setItems(users, { keepPage });
+        }
+
+        function buildUserRow(user) {
+            const row = document.createElement("tr");
+            const identityCell = addCell(row, "");
+            const name = document.createElement("strong");
+            name.textContent = user.fullName;
+            const username = document.createElement("div");
+            username.textContent = user.username;
+            identityCell.append(name, username);
+            addCell(row, user.role);
+
+            const departmentCell = addCell(row, "");
+            if (user.role === "Employee") {
+                const assignWrap = document.createElement("div");
+                assignWrap.className = "assign-department";
+                const departmentSelectForUser = document.createElement("select");
+                departmentSelectForUser.setAttribute("aria-label", `Department for ${user.username}`);
+                departmentSelectForUser.add(new Option("Select department", ""));
+                for (const department of userDepartmentOptions) {
+                    departmentSelectForUser.add(new Option(department.name, department.id));
+                }
+                departmentSelectForUser.value = user.departmentId || "";
+                const assignButton = document.createElement("button");
+                assignButton.className = "department-action";
+                assignButton.type = "button";
+                assignButton.textContent = "Assign";
+                assignButton.addEventListener("click", () => {
+                    assignUserDepartment(user.id, departmentSelectForUser.value);
+                });
+                assignWrap.append(departmentSelectForUser, assignButton);
+                departmentCell.appendChild(assignWrap);
+            } else {
+                departmentCell.textContent = "All departments";
+            }
+
+            const accountCell = addCell(row, "");
+            const accountBadge = document.createElement("span");
+            accountBadge.className = user.isActive ? "status status-completed" : "status status-inactive";
+            accountBadge.textContent = user.isActive ? "Active" : "Inactive";
+            accountCell.appendChild(accountBadge);
+
+            // The buttons sit in a wrapper so the cell itself stays a table cell
+            // and its bottom border lines up with the rest of the row.
+            const actionsCell = addCell(row, "");
+            const actions = document.createElement("div");
+            actions.className = "action-buttons";
+            const activeButton = document.createElement("button");
+            activeButton.type = "button";
+            activeButton.textContent = user.isActive ? "Deactivate" : "Reactivate";
+            activeButton.addEventListener("click", () => setUserActive(user.id, !user.isActive));
+            const resetButton = document.createElement("button");
+            resetButton.className = "secondary-button";
+            resetButton.type = "button";
+            resetButton.textContent = "Reset password";
+            resetButton.addEventListener("click", () => resetUserPassword(user.id));
+            actions.append(activeButton, resetButton);
+            actionsCell.appendChild(actions);
+            return row;
+        }
+
+        async function loadAdminData(options) {
+            await Promise.all([loadAdminDepartments(options), loadAdminUsers(options)]);
+        }
+
+        async function assignUserDepartment(id, departmentId) {
+            if (!departmentId) {
+                setMessage(accountsMessage, "Choose an active department first.", true);
+                return;
+            }
+            try {
+                await api(`/api/admin/users/${id}/department`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ departmentId: Number(departmentId) })
+                });
+                await loadAdminUsers({ keepPage: true });
+                setMessage(accountsMessage, "Employee department updated.", false);
+            } catch (error) {
+                setMessage(accountsMessage, error.message, true);
+            }
+        }
+
+        async function setUserActive(id, isActive) {
+            try {
+                await api(`/api/admin/users/${id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ isActive })
+                });
+                await loadAdminData({ keepPage: true });
+                await loadDepartments();
+                setMessage(accountsMessage, "Account updated.", false);
+            } catch (error) {
+                setMessage(accountsMessage, error.message, true);
+            }
+        }
+
+        async function resetUserPassword(id) {
+            const password = window.prompt("Enter a new password (12-128 characters):");
+            if (password === null) {
+                return;
+            }
+            try {
+                await api(`/api/admin/users/${id}/password`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ password })
+                });
+                setMessage(accountsMessage, "Password reset. The account must sign in again.", false);
+            } catch (error) {
+                setMessage(accountsMessage, error.message, true);
+            }
+        }
+
+        // Each role's pages, in tab order. The first page is the role's home page.
+        const portalPages = {
+            Admin: [
+                { path: "/admin", view: "dashboard", label: "Dashboard" },
+                { path: "/admin/records", view: "records", label: "Maintenance Records" },
+                { path: "/admin/accounts", view: "accounts", label: "Accounts" },
+                { path: "/admin/departments", view: "departments", label: "Departments" }
+            ],
+            Employee: [
+                { path: "/employee", view: "form", label: "New Maintenance Entry" },
+                { path: "/employee/records", view: "records", label: "Maintenance Records" }
+            ]
+        };
+        const adminNav = document.getElementById("admin-nav");
+        const departmentsPanel = document.getElementById("departments-panel");
+        const accountsPanel = document.getElementById("accounts-panel");
+        const maintenanceDashboard = document.getElementById("maintenance-dashboard");
+        const createPanel = document.getElementById("create-panel");
+        const recordsPanel = document.getElementById("records-panel");
+
+        function rolePages() {
+            return currentUser ? portalPages[currentUser.role] || [] : [];
+        }
+
+        function buildNav() {
+            adminNav.replaceChildren(...rolePages().map((page) => {
+                const link = document.createElement("a");
+                link.href = page.path;
+                link.dataset.view = page.view;
+                link.textContent = page.label;
+                return link;
+            }));
+            adminNav.hidden = rolePages().length < 2;
+        }
+
+        function showView() {
+            const pages = rolePages();
+            const page = pages.find((candidate) => candidate.path === window.location.pathname) || pages[0];
+            const view = page ? page.view : "form";
+            adminPanel.hidden = view !== "dashboard";
+            accountsPanel.hidden = view !== "accounts";
+            departmentsPanel.hidden = view !== "departments";
+            createPanel.hidden = view !== "dashboard" && view !== "form";
+            recordsPanel.hidden = view !== "records";
+            maintenanceDashboard.hidden = createPanel.hidden && recordsPanel.hidden;
+            for (const link of adminNav.querySelectorAll("a")) {
+                if (link.dataset.view === view) {
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+            }
+            document.title = page && page.view !== "dashboard" && page.view !== "form"
+                ? `${page.label} — Hospital Maintenance Portal`
+                : "Hospital Maintenance Portal";
+        }
+
+        function goToPage(path) {
+            if (window.location.pathname !== path) {
+                window.history.pushState({}, "", path);
+            }
+            showView();
+            window.scrollTo({ top: 0 });
+        }
+
+        adminNav.addEventListener("click", (event) => {
+            const link = event.target.closest("a[data-view]");
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
+                return; // Let the browser open new tabs/windows as usual.
+            }
+            event.preventDefault();
+            goToPage(link.getAttribute("href"));
+        });
+        window.addEventListener("popstate", () => {
+            if (currentUser) {
+                showView();
+            }
+        });
+
+        function showDashboard(user) {
+            currentUser = user;
+            loginPanel.hidden = true;
+            appPanel.hidden = false;
+            document.body.classList.toggle("employee-view", user.role !== "Admin");
+            userName.textContent = user.fullName;
+            document.getElementById("user-avatar").textContent = String(user.fullName || "?")
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part.charAt(0).toUpperCase())
+                .join("") || "?";
+            userRole.textContent = user.role === "Admin"
+                ? "Administrator — access to all departments"
+                : `Employee — ${user.department}`;
+
+            const allowedPaths = rolePages().map((page) => page.path);
+            if (!allowedPaths.includes(window.location.pathname)) {
+                window.location.replace(allowedPaths[0]);
+                return;
+            }
+            buildNav();
+            showView();
+
+            Promise.all([loadDepartments(), loadRecords()])
+                .then(() => user.role === "Admin" ? loadAdminData() : null)
+                .catch((error) => {
+                    setMessage(formMessage, error.message, true);
+                    setMessage(recordsMessage, error.message, true);
+                });
+        }
+
+        document.getElementById("password-toggle").addEventListener("click", (event) => {
+            const passwordInput = document.getElementById("login-password");
+            const show = passwordInput.type === "password";
+            passwordInput.type = show ? "text" : "password";
+            event.currentTarget.textContent = show ? "Hide" : "Show";
+            event.currentTarget.setAttribute("aria-pressed", String(show));
+            event.currentTarget.setAttribute("aria-label", show ? "Hide password" : "Show password");
+            passwordInput.focus();
+        });
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            loginButton.disabled = true;
+            setMessage(loginMessage, "Signing in...", false);
+            try {
+                const formData = new FormData(loginForm);
+                const result = await api("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: formData.get("username"),
+                        password: formData.get("password")
+                    })
+                });
+                window.location.replace(result.user.role === "Admin" ? "/admin" : "/employee");
+            } catch (error) {
+                setMessage(loginMessage, error.message, true);
+            } finally {
+                loginButton.disabled = false;
+            }
+        });
+
+        document.getElementById("logout-button").addEventListener("click", async () => {
+            try {
+                await api("/api/auth/logout", { method: "POST" });
+            } finally {
+                currentUser = null;
+                window.location.replace("/");
+            }
+        });
+
+        departmentForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const name = new FormData(departmentForm).get("name");
+            try {
+                await api("/api/admin/departments", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name })
+                });
+                departmentForm.reset();
+                await Promise.all([loadAdminDepartments(), loadDepartments()]);
+                setMessage(departmentMessage, "Department added.", false);
+            } catch (error) {
+                setMessage(departmentMessage, error.message, true);
+            }
+        });
+
+        userRoleSelect.addEventListener("change", () => {
+            const isEmployee = userRoleSelect.value === "Employee";
+            userDepartmentField.hidden = !isEmployee;
+            userDepartment.required = isEmployee;
+        });
+
+        userForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const formData = new FormData(userForm);
+            const role = formData.get("role");
+            try {
+                await api("/api/admin/users", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        fullName: formData.get("fullName"),
+                        username: formData.get("username"),
+                        password: formData.get("password"),
+                        role,
+                        departmentId: role === "Employee" ? formData.get("departmentId") : null
+                    })
+                });
+                userForm.reset();
+                userRoleSelect.dispatchEvent(new Event("change"));
+                await loadAdminUsers();
+                await loadDepartments();
+                setMessage(userMessage, "Account created. ", false);
+                const viewAccounts = document.createElement("a");
+                viewAccounts.href = "/admin/accounts";
+                viewAccounts.textContent = "View accounts";
+                viewAccounts.addEventListener("click", (clickEvent) => {
+                    clickEvent.preventDefault();
+                    goToPage("/admin/accounts");
+                });
+                userMessage.appendChild(viewAccounts);
+            } catch (error) {
+                setMessage(userMessage, error.message, true);
+            }
+        });
+
+        document.getElementById("maintenance-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            // event.currentTarget is null once the handler awaits, so keep the form.
+            const form = event.currentTarget;
+            submitButton.disabled = true;
+            setMessage(formMessage, "Saving maintenance record...", false);
+            try {
+                const response = await api("/api/maintenance", {
+                    method: "POST",
+                    body: new FormData(form)
+                });
+                form.reset();
+                if (currentUser.role === "Employee") {
+                    departmentSelect.value = currentUser.department;
+                    departmentSelect.disabled = true;
+                }
+                await loadRecords();
+                setMessage(formMessage, `Record saved with status: ${response.status}. `, false);
+                const recordsPage = rolePages().find((page) => page.view === "records");
+                if (recordsPage) {
+                    const viewLink = document.createElement("a");
+                    viewLink.href = recordsPage.path;
+                    viewLink.textContent = "View records";
+                    viewLink.addEventListener("click", (clickEvent) => {
+                        clickEvent.preventDefault();
+                        goToPage(recordsPage.path);
+                    });
+                    formMessage.appendChild(viewLink);
+                }
+            } catch (error) {
+                setMessage(formMessage, error.message, true);
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        document.getElementById("maintenance-form").addEventListener("reset", () => {
+            setMessage(formMessage, "", false);
+            // Reset restores defaults after this handler; keep an employee's own department.
+            setTimeout(() => {
+                if (currentUser && currentUser.role === "Employee") {
+                    departmentSelect.value = currentUser.department;
+                }
+            });
+        });
+
+        recordFilters.addEventListener("submit", (event) => event.preventDefault());
+        document.getElementById("export-excel").addEventListener("click", (event) => {
+            exportRecords(event.currentTarget);
+        });
+        recordFilters.addEventListener("reset", () => {
+            // Reset clears the fields after this handler runs, so reload on the next tick.
+            setTimeout(() => {
+                loadRecords().catch((error) => setMessage(recordsMessage, error.message, true));
+            });
+        });
+        recordFilters.addEventListener("change", () => {
+            loadRecords().catch((error) => setMessage(recordsMessage, error.message, true));
+        });
+
+        async function initialize() {
+            try {
+                const result = await api("/api/auth/session");
+                showDashboard(result.user);
+            } catch (error) {
+                loginPanel.hidden = false;
+                appPanel.hidden = true;
+                if (error.status !== 401) {
+                    setMessage(loginMessage, error.message, true);
+                }
+            }
+        }
+
+        userRoleSelect.dispatchEvent(new Event("change"));
+        initialize();
+    </script>
+</body>
+</html>
